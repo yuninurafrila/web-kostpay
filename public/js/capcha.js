@@ -101,7 +101,7 @@ async function cekCaptcha() {
         const urlBlob = URL.createObjectURL(blob);
 
         const link = document.createElement('a');
-        link.href = '/apk/KosPay.apk';
+        link.href = urlBlob;
         link.download = 'KostPay.apk';
 
         document.body.appendChild(link);
