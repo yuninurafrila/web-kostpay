@@ -1,6 +1,7 @@
 
 let jawabanBenar = 0;
 
+// Membuat soal CAPTCHA secara acak
 function buatSoalCaptcha() {
     const operasi = ['+', '-', '×', '÷'];
     const pilihan = operasi[Math.floor(Math.random() * operasi.length)];
@@ -41,8 +42,10 @@ function buatSoalCaptcha() {
     document.getElementById('jawabanCaptcha').value = '';
 }
 
+// Membuka modal CAPTCHA
 function bukaCaptcha() {
     buatSoalCaptcha();
+
     document.getElementById('pesanCaptcha').innerText = '';
 
     bootstrap.Modal.getOrCreateInstance(
@@ -50,7 +53,8 @@ function bukaCaptcha() {
     ).show();
 }
 
-function cekCaptcha() {
+// Memeriksa jawaban dan mengunduh APK
+async function cekCaptcha() {
     const jawaban = document.getElementById('jawabanCaptcha');
     const pesan = document.getElementById('pesanCaptcha');
 
@@ -60,14 +64,44 @@ function cekCaptcha() {
         return;
     }
 
-    if (Number(jawaban.value) === jawabanBenar) {
+    if (Number(jawaban.value) !== jawabanBenar) {
         pesan.innerHTML =
-            '<span class="text-success">Verifikasi berhasil! Mengunduh APK...</span>';
+            '<span class="text-danger">Jawaban salah, coba lagi!</span>';
+
+        buatSoalCaptcha();
+        return;
+    }
+
+    pesan.innerHTML =
+        '<span class="text-success">Verifikasi berhasil! Memeriksa APK...</span>';
+
+    try {
+        // Lokasi file APK
+        const urlAPK = new URL(
+            '/apk/KosPay.apk',
+            window.location.origin
+        );
+
+        // Memeriksa dan mengambil file APK
+        const response = await fetch(urlAPK.href, {
+            cache: 'no-store'
+        });
+
+        if (!response.ok) {
+            throw new Error(`File APK tidak ditemukan. HTTP ${response.status}`);
+        }
+
+        const blob = await response.blob();
+
+        if (blob.size === 0) {
+            throw new Error('File APK kosong!');
+        }
+
+        // Membuat link download
+        const urlBlob = URL.createObjectURL(blob);
 
         const link = document.createElement('a');
-
-        // Lokasi file APK di folder public/apk
-        link.href = new URL('/apk/KosPay.apk',);
+        link.href = urlBlob;
         link.download = 'KostPay.apk';
 
         document.body.appendChild(link);
@@ -75,15 +109,23 @@ function cekCaptcha() {
         link.remove();
 
         setTimeout(() => {
+            URL.revokeObjectURL(urlBlob);
+        }, 10000);
+
+        pesan.innerHTML =
+            '<span class="text-success">Download APK berhasil dimulai!</span>';
+
+        // Menutup modal
+        setTimeout(() => {
             bootstrap.Modal.getInstance(
                 document.getElementById('captchaModal')
             )?.hide();
-        }, 1000);
+        }, 1500);
 
-    } else {
+    } catch (error) {
+        console.error('Gagal mengunduh APK:', error);
+
         pesan.innerHTML =
-            '<span class="text-danger">Jawaban salah, coba lagi!</span>';
-
-        buatSoalCaptcha();
+            `<span class="text-danger">${error.message}</span>`;
     }
 }
