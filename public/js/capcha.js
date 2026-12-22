@@ -1,3 +1,4 @@
+
 let jawabanBenar = 0;
 
 function buatSoalCaptcha() {
@@ -42,53 +43,47 @@ function buatSoalCaptcha() {
 
 function bukaCaptcha() {
     buatSoalCaptcha();
-
     document.getElementById('pesanCaptcha').innerText = '';
 
-    const modal = bootstrap.Modal.getOrCreateInstance(
+    bootstrap.Modal.getOrCreateInstance(
         document.getElementById('captchaModal')
-    );
-
-    modal.show();
+    ).show();
 }
-
 
 function cekCaptcha() {
     const jawaban = document.getElementById('jawabanCaptcha');
     const pesan = document.getElementById('pesanCaptcha');
 
-    const nilaiJawaban = parseInt(jawaban.value);
-
-    if (jawaban.value === '') {
-        pesan.innerHTML = '<span class="text-danger">Masukkan jawaban terlebih dahulu!</span>';
+    if (jawaban.value.trim() === '') {
+        pesan.innerHTML =
+            '<span class="text-danger">Masukkan jawaban terlebih dahulu!</span>';
         return;
     }
 
-    if (nilaiJawaban === jawabanBenar) {
-        pesan.innerHTML = '<span class="text-success">Verifikasi berhasil! Mengunduh APK...</span>';
+    if (Number(jawaban.value) === jawabanBenar) {
+        pesan.innerHTML =
+            '<span class="text-success">Verifikasi berhasil! Mengunduh APK...</span>';
 
-        // Download APK KostPay
         const link = document.createElement('a');
-        link.href = '/apk/Kost-Pay.apk';
+
+        // Lokasi file APK di folder public/apk
+        link.href = new URL('/apk/KosPay.apk', window.location.origin).href;
         link.download = 'KostPay.apk';
 
         document.body.appendChild(link);
         link.click();
-        document.body.removeChild(link);
+        link.remove();
 
-        // Tutup modal CAPTCHA
         setTimeout(() => {
-            const modal = bootstrap.Modal.getInstance(
+            bootstrap.Modal.getInstance(
                 document.getElementById('captchaModal')
-            );
-
-            if (modal) {
-                modal.hide();
-            }
+            )?.hide();
         }, 1000);
 
     } else {
-        pesan.innerHTML = '<span class="text-danger">Jawaban salah, coba lagi!</span>';
-        buatCaptcha();
+        pesan.innerHTML =
+            '<span class="text-danger">Jawaban salah, coba lagi!</span>';
+
+        buatSoalCaptcha();
     }
 }
