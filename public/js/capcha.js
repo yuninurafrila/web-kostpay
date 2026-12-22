@@ -67,7 +67,7 @@ function cekCaptcha() {
         const link = document.createElement('a');
 
         // Lokasi file APK di folder public/apk
-        link.href = new URL('/apk/KosPay.apk', window.location.origin).href;
+        link.href = new URL('/apk/KosPay.apk',);
         link.download = 'KostPay.apk';
 
         document.body.appendChild(link);
