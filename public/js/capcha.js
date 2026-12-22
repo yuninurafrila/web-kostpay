@@ -54,7 +54,8 @@ function bukaCaptcha() {
 }
 
 // Memeriksa jawaban dan mengunduh APK
-async function cekCaptcha() {
+
+function cekCaptcha() {
     const jawaban = document.getElementById('jawabanCaptcha');
     const pesan = document.getElementById('pesanCaptcha');
 
@@ -67,65 +68,24 @@ async function cekCaptcha() {
     if (Number(jawaban.value) !== jawabanBenar) {
         pesan.innerHTML =
             '<span class="text-danger">Jawaban salah, coba lagi!</span>';
-
         buatSoalCaptcha();
         return;
     }
 
     pesan.innerHTML =
-        '<span class="text-success">Verifikasi berhasil! Memeriksa APK...</span>';
+        '<span class="text-success">Verifikasi berhasil! Mengunduh APK...</span>';
 
-    try {
-        // Lokasi file APK
-        const urlAPK = new URL(
-            '/apk/KosPay.apk',
-            window.location.origin
-        );
+    const link = document.createElement('a');
+    link.href = '/apk/KosPay.apk';
+    link.download = 'KostPay.apk';
 
-        // Memeriksa dan mengambil file APK
-        const response = await fetch(urlAPK.href, {
-            cache: 'no-store'
-        });
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
 
-        if (!response.ok) {
-            throw new Error(`File APK tidak ditemukan. HTTP ${response.status}`);
-        }
-
-        const blob = await response.blob();
-
-        if (blob.size === 0) {
-            throw new Error('File APK kosong!');
-        }
-
-        // Membuat link download
-        const urlBlob = URL.createObjectURL(blob);
-
-        const link = document.createElement('a');
-        link.href = urlBlob;
-        link.download = 'KostPay.apk';
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        setTimeout(() => {
-            URL.revokeObjectURL(urlBlob);
-        }, 10000);
-
-        pesan.innerHTML =
-            '<span class="text-success">Download APK berhasil dimulai!</span>';
-
-        // Menutup modal
-        setTimeout(() => {
-            bootstrap.Modal.getInstance(
-                document.getElementById('captchaModal')
-            )?.hide();
-        }, 1500);
-
-    } catch (error) {
-        console.error('Gagal mengunduh APK:', error);
-
-        pesan.innerHTML =
-            `<span class="text-danger">${error.message}</span>`;
-    }
+    setTimeout(() => {
+        bootstrap.Modal.getInstance(
+            document.getElementById('captchaModal')
+        )?.hide();
+    }, 1500);
 }
