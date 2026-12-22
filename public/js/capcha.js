@@ -1,4 +1,3 @@
-
 let jawabanBenar = 0;
 
 function buatSoalCaptcha() {
@@ -53,28 +52,43 @@ function bukaCaptcha() {
     modal.show();
 }
 
+
 function cekCaptcha() {
-    const jawaban = document.getElementById('jawabanCaptcha').value;
+    const jawaban = document.getElementById('jawabanCaptcha');
     const pesan = document.getElementById('pesanCaptcha');
 
-    if (jawaban === '') {
-        pesan.style.color = 'red';
-        pesan.innerText = 'Silakan masukkan jawaban!';
+    const nilaiJawaban = parseInt(jawaban.value);
+
+    if (jawaban.value === '') {
+        pesan.innerHTML = '<span class="text-danger">Masukkan jawaban terlebih dahulu!</span>';
         return;
     }
 
-    if (Number(jawaban) === jawabanBenar) {
-        pesan.style.color = 'green';
-        pesan.innerText = 'Verifikasi berhasil! Mengunduh APK...';
+    if (nilaiJawaban === jawabanBenar) {
+        pesan.innerHTML = '<span class="text-success">Verifikasi berhasil! Mengunduh APK...</span>';
 
+        // Download APK KostPay
+        const link = document.createElement('a');
+        link.href = '/apk/Kost-Pay.apk';
+        link.download = 'KostPay.apk';
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        // Tutup modal CAPTCHA
         setTimeout(() => {
-            window.location.href = '/download-apk';
-        }, 700);
+            const modal = bootstrap.Modal.getInstance(
+                document.getElementById('captchaModal')
+            );
+
+            if (modal) {
+                modal.hide();
+            }
+        }, 1000);
 
     } else {
-        pesan.style.color = 'red';
-        pesan.innerText = 'Jawaban salah! Silakan coba soal baru.';
-
-        buatSoalCaptcha();
+        pesan.innerHTML = '<span class="text-danger">Jawaban salah, coba lagi!</span>';
+        buatCaptcha();
     }
 }
